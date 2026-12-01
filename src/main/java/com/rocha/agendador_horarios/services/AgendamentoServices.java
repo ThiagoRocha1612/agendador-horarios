@@ -4,7 +4,8 @@ import com.rocha.agendador_horarios.infrastructure.entity.AgendamentoEntity;
 import com.rocha.agendador_horarios.infrastructure.repository.AgendamentoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import java.util.Objects;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Service
@@ -19,7 +20,7 @@ public class AgendamentoServices {
         LocalDateTime horaFim = agendamentoEntity.getDataHoraAgendamento().plusHours(1);
         AgendamentoEntity agendados = agendamentoRepository.findByServicoAndDataHoraAgendamentoBetween(agendamentoEntity.getServico(), horaAgendamento, horaFim);
     
-        if(Object.nonNull(agendados)) {
+        if(Objects.nonNull(agendados)) {
             throw new RuntimeException("Já existe um agendamento para este serviço neste horário.");
         } else {
             return agendamentoRepository.save(agendamentoEntity);
@@ -31,9 +32,18 @@ public class AgendamentoServices {
 
     }
 
-    public AgendamentoEntity buscarAgendamentoDoDia(LocalDateTime dataHoraInical, LocalDateTime dataHoraFinal) {
+    public AgendamentoEntity buscarAgendamentoDoDia(LocalDate data) {
         LocalDateTime primeiraHoraDoDia = data.atStartOfDay();
         LocalDateTime ultimaHoraDoDia = data.atTime(23, 59, 59).plusDays(1).minusSeconds(1);
         return agendamentoRepository.findByDataHoraAgendamentoBetween(primeiraHoraDoDia, ultimaHoraDoDia);
+    }
+
+    public AgendamentoEntity alterarAgendamento(AgendamentoEntity agendamentoEntity,String cliente, LocalDateTime dataHoraAgendamento) {
+        AgendamentoEntity agenda = agendamentoRepository.findByDataHoraAgendamentoAndCliente(dataHoraAgendamento, cliente);
+        if (Objects.isNull(agenda)) {
+            throw new RuntimeException("Agendamento não encontrado para o cliente e horário especificados.");
+        }
+        agendamentoEntity.setId(agenda.getId());
+        return agendamentoRepository.save(agendamentoEntity);
     }
 }
