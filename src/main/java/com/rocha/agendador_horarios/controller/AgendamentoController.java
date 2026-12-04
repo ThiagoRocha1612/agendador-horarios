@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
 @RestController
+@RequestMapping("/agendamento")
 @RequiredArgsConstructor
 
 public class AgendamentoController {
