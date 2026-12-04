@@ -14,17 +14,21 @@ import java.time.LocalDateTime;
 public class AgendamentoServices {
     
     private final AgendamentoRepository agendamentoRepository;
-    
+
     public AgendamentoEntity salvarAgendamento(AgendamentoEntity agendamentoEntity) {
-        LocalDateTime horaAgendamento = LocalDateTime.from(agendamentoEntity.getDataHora());
-        LocalDateTime horaFim = agendamentoEntity.getDataHoraAgendamento().plusHours(1);
-        AgendamentoEntity agendados = agendamentoRepository.findByServicoAndDataHoraAgendamentoBetween(agendamentoEntity.getServico(), horaAgendamento, horaFim);
-    
-        if(Objects.nonNull(agendados)) {
-            throw new RuntimeException("Já existe um agendamento para este serviço neste horário.");
-        } else {
-            return agendamentoRepository.save(agendamentoEntity);
+        LocalDateTime horaAgendamento = agendamentoEntity.getDataHoraAgendamento();
+        if (Objects.isNull(horaAgendamento)) {
+            throw new IllegalArgumentException("A data e hora do agendamento são obrigatórias.");
         }
+
+        LocalDateTime horaFim = horaAgendamento.plusHours(1);
+        AgendamentoEntity agendados = agendamentoRepository.findByServicoAndDataHoraAgendamentoBetween(
+                agendamentoEntity.getServico(), horaAgendamento, horaFim);
+
+        if (Objects.nonNull(agendados)) {
+            throw new RuntimeException("Já existe um agendamento para este serviço neste horário.");
+        }
+        return agendamentoRepository.save(agendamentoEntity);
     }
 
     public void deletarAgendamento(LocalDateTime dataHoraAgendamento, String cliente) {
